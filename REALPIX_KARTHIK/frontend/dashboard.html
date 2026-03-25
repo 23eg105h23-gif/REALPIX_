@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | REALPIX</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .scan-item {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-real {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .status-fake {
+            background: rgba(244, 63, 94, 0.1);
+            color: #f43f5e;
+        }
+
+        .status-ai {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <a href="index.html" class="logo">REALPIX</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Analyze Image</a></li>
+            </ul>
+            <div id="user-info">
+                <span id="username-display" style="margin-right: 1rem; font-weight: 600;"></span>
+                <button onclick="api.logout()" class="btn btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 3rem 0;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+            <div>
+                <h1 style="font-size: 2.5rem;">User Dashboard</h1>
+                <p style="color: var(--text-muted);">Track and manage your image analysis history.</p>
+            </div>
+            <a href="upload.html" class="btn btn-primary">Analyze New Image</a>
+        </div>
+
+        <div class="glass-panel" style="padding: 2rem;">
+            <h3 style="margin-bottom: 2rem;">Recent Scans</h3>
+            <div id="scans-list">
+                <!-- Scans will be loaded here via dashboard.js -->
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Loading your history...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

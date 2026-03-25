@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyze Image | REALPIX</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            padding: 4rem;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover,
+        .upload-area.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        #preview-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        #preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .loader {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--primary);
+            border-radius: 50%;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <a href="index.html" class="logo">REALPIX</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Analyze Image</a></li>
+            </ul>
+            <button onclick="api.logout()" class="btn btn-outline">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 4rem 0;">
+        <div style="max-width: 700px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h1 style="font-size: 2.5rem;">New Analysis</h1>
+                <p style="color: var(--text-muted);">Upload an image to verify its authenticity.</p>
+            </div>
+
+            <div class="glass-panel" style="padding: 2rem;">
+                <form id="upload-form">
+                    <input type="file" id="image-input" accept="image/*" style="display: none;">
+                    <div class="upload-area" id="drop-zone">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📤</div>
+                        <h3>Click or Drag Image Here</h3>
+                        <p style="color: var(--text-muted);">JPEG, PNG, or WEBP (Max 5MB)</p>
+                    </div>
+
+                    <div id="preview-container" style="text-align: center;">
+                        <img id="preview-image" src="#" alt="Preview">
+                        <p id="file-name" style="margin-top: 1rem; color: var(--text-muted);"></p>
+                    </div>
+
+                    <div id="loader" class="loader"></div>
+                    <div id="status-text"
+                        style="text-align: center; margin-top: 1rem; color: var(--primary); font-weight: 600; display: none;">
+                        Analyzing pixels...
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary"
+                        style="width: 100%; margin-top: 1rem; display: none;">
+                        Run AI Forensic Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        const token = api.getToken();
+        if (!token) window.location.href = 'login.html';
+
+        const dropZone = document.getElementById('drop-zone');
+        const input = document.getElementById('image-input');
+        const preview = document.getElementById('preview-image');
+        const previewContainer = document.getElementById('preview-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const fileNameText = document.getElementById('file-name');
+        const loader = document.getElementById('loader');
+        const statusText = document.getElementById('status-text');
+
+        dropZone.onclick = () => input.click();
+
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        };
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                previewContainer.style.display = 'block';
+                dropZone.style.display = 'none';
+                submitBtn.style.display = 'block';
+                fileNameText.textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('upload-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            submitBtn.style.display = 'none';
+            loader.style.display = 'block';
+            statusText.style.display = 'block';
+
+            try {
+                const result = await api.post('/detection/detect', formData, true);
+                if (result.scanId) {
+                    window.location.href = `results.html?id=${result.scanId}&new=true`;
+                } else {
+                    alert('Upload failed: ' + (result.error || 'Unknown error'));
+                    submitBtn.style.display = 'block';
+                    loader.style.display = 'none';
+                    statusText.style.display = 'none';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Server error occurred');
+                submitBtn.style.display = 'block';
+                loader.style.display = 'none';
+                statusText.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+
+</html>

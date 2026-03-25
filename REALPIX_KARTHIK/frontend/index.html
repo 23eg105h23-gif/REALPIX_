@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REALPIX | AI Image Detection & Verification</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <a href="index.html" class="logo">REALPIX</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="features.html">Features</a></li>
+      </ul>
+      <div id="auth-buttons">
+        <a href="login.html" class="btn btn-outline">Login</a>
+        <a href="register.html" class="btn btn-primary">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="animate-fade">
+      <h1>Truth Behind the <br> <span style="color: var(--primary);">Digital Lens.</span></h1>
+      <p>Identify manipulated, photoshopped, and AI-generated imagery with pixel-level precision. Our advanced forensic analysis protects digital integrity.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="register.html" class="btn btn-primary">Start Analyzing Now</a>
+        <a href="about.html" class="btn btn-outline">Learn the Science</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="container" style="padding: 4rem 0;">
+    <div class="features-grid">
+      <div class="feature-card glass-panel animate-fade">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🔍</div>
+        <h3>Forensic Analysis</h3>
+        <p>Advanced noise pattern analysis and error level analysis (ELA) to detect pixel inconsistencies.</p>
+      </div>
+      <div class="feature-card glass-panel animate-fade" style="transition-delay: 0.2s;">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🤖</div>
+        <h3>AI Detection</h3>
+        <p>Trained to identify signatures of GANs and Diffusion models like DALL-E and Midjourney.</p>
+      </div>
+      <div class="feature-card glass-panel animate-fade" style="transition-delay: 0.4s;">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">⚡</div>
+        <h3>Instant Results</h3>
+        <p>Get a comprehensive report on image authenticity in seconds with confidence scores.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="container" style="text-align: center; padding: 4rem 0; color: var(--text-muted); border-top: 1px solid var(--border);">
+    <p>&copy; 2026 REALPIX AI Detection System. All rights reserved.</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Simple check to update nav if logged in
+    const user = localStorage.getItem('token');
+    if (user) {
+      document.getElementById('auth-buttons').innerHTML = `
+        <a href="dashboard.html" class="btn btn-primary">Dashboard</a>
+        <button onclick="api.logout()" class="btn btn-outline">Logout</button>
+      `;
+    }
+  </script>
+</body>
+</html>

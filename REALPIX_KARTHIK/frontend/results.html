@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Results | REALPIX</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .result-header {
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .res-REAL {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+        }
+
+        .res-AI-GENERATED {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid #6366f1;
+        }
+
+        .res-FAKE {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid #f43f5e;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .badge-REAL {
+            background: #10b981;
+            color: white;
+        }
+
+        .badge-AI-GENERATED {
+            background: #6366f1;
+            color: white;
+        }
+
+        .badge-FAKE {
+            background: #f43f5e;
+            color: white;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <a href="index.html" class="logo">REALPIX</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Analyze New</a></li>
+            </ul>
+            <button onclick="api.logout()" class="btn btn-outline">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 4rem 0;">
+        <div id="results-content">
+            <p style="text-align: center;">Loading forensic report...</p>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        const token = api.getToken();
+        if (!token) window.location.href = 'login.html';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const scanId = urlParams.get('id');
+
+        async function loadResult() {
+            try {
+                const history = await api.get('/detection/history');
+                const scan = history.find(s => s.id == scanId);
+
+                if (!scan) {
+                    document.getElementById('results-content').innerHTML = '<h2>Scan not found</h2>';
+                    return;
+                }
+
+                const isAi = scan.result.includes('AI');
+                const isReal = scan.result.includes('REAL');
+                const typeClass = isAi ? 'AI-GENERATED' : (isReal ? 'REAL' : 'FAKE');
+
+                document.getElementById('results-content').innerHTML = `
+          <div class="result-header res-${typeClass} animate-fade">
+            <div class="badge badge-${typeClass}">${scan.result}</div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Verification Complete</h1>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">${scan.details}</p>
+          </div>
+
+          <div class="analysis-grid">
+            <div class="glass-panel score-box animate-fade" style="transition-delay: 0.1s;">
+              <h3>Confidence Score</h3>
+              <div class="score-value">${(scan.confidence * 100).toFixed(1)}%</div>
+              <p style="color: var(--text-muted);">Probability metrics based on pixel variance mapping.</p>
+            </div>
+            <div class="glass-panel animate-fade" style="padding: 2rem; transition-delay: 0.2s;">
+              <h3 style="margin-bottom: 1.5rem;">Technical Breakdown</h3>
+              <ul style="list-style: none; color: var(--text-muted);">
+                <li style="margin-bottom: 1rem; display: flex; justify-content: space-between;">
+                  <span>Noise Consistency (Variance)</span>
+                  <span style="color: var(--text-main); font-weight: 600;">${scan.metrics?.noiseLevel || 'N/A'}</span>
+                </li>
+                <li style="margin-bottom: 1rem; display: flex; justify-content: space-between;">
+                  <span>Edge Smoothness (Density)</span>
+                  <span style="color: var(--text-main); font-weight: 600;">${scan.metrics?.edgeDensity || 'N/A'}%</span>
+                </li>
+                <li style="margin-bottom: 1rem; display: flex; justify-content: space-between;">
+                  <span>Error Level (ELA)</span>
+                  <span style="color: var(--text-main); font-weight: 600;">${scan.metrics?.elaScore || 'N/A'}%</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+          <div style="margin-top: 3rem; text-align: center;">
+             <a href="dashboard.html" class="btn btn-outline">Return to Dashboard</a>
+             <a href="upload.html" class="btn btn-primary" style="margin-left: 1rem;">Analyze Another Image</a>
+          </div>
+        `;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadResult();
+    </script>
+</body>
+
+</html>
